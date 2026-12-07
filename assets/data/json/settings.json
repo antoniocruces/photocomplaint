@@ -35,6 +35,6 @@
 	},
 	
 	"paths": {
-		"api": "/api"
+		"api": "../api"
 	}
 }

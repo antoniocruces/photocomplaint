@@ -5,8 +5,8 @@ const pageEnd = performance.mark('pageEnd');
 /* Page & language */
 
 let path = location.pathname.substr(1);
-window.l = path.split('/')[0];
-window.page = path.split('/')[1] || 'index';
+window.l = path.split('/')[1];
+window.page = path.split('/')[2] || 'index';
 window.sect = new URLSearchParams(window.location.search).get('c') || null;
 window.reload = window.sessionStorage.getItem('reload') || null;
 window.msg = await (await fetch(`../assets/data/json/messages.${l}.json`, {signal: AbortSignal.timeout(5000)})).json();

@@ -1,0 +1,106 @@
+# ===================================================
+# FORCE HTTPS
+# ===================================================
+<IfModule mod_rewrite.c>
+#	RewriteEngine On
+#	RewriteCond %{HTTPS} !=on
+#	RewriteCond %{HTTP:X-Forwarded-Proto} !https
+#	RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+#	Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</IfModule>
+
+# ===================================================
+# EXTENSIONLESS HTML & PHP
+# ===================================================
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteCond %{REQUEST_FILENAME} -f [OR]
+	RewriteCond %{REQUEST_FILENAME} -d
+	RewriteRule ^ - [L]
+	RewriteCond %{REQUEST_FILENAME}.html -f
+	RewriteRule ^(.+)$ $1.html [L]
+	RewriteCond %{REQUEST_FILENAME}.php -f
+	RewriteRule ^(.+)$ $1.php [L]
+</IfModule>
+
+# ===================================================
+# COMPRESIÓN AVANZADA
+# ===================================================
+<IfModule mod_brotli.c>
+	AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css text/javascript application/javascript application/json application/wasm
+</IfModule>
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/wasm
+	SetEnvIfNoCase Request_URI \.(?:gif|jpe?g|png|rar|zip|exe|flv|mov|wma|mp3|avi|swf|mp4|webm|webp|pdf|sqlite|db)$ no-gzip dont-vary
+</IfModule>
+
+# ===================================================
+# CACHE OPTIMIZADO
+# ===================================================
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresByType text/html "access plus 0 seconds"
+	ExpiresByType text/css "access plus 1 month"
+	ExpiresByType application/javascript "access plus 1 month"
+	ExpiresByType text/javascript "access plus 1 month"
+	ExpiresByType application/json "access plus 1 day"
+	ExpiresByType application/wasm "access plus 1 month"
+	ExpiresByType image/png "access plus 6 months"
+	ExpiresByType image/jpeg "access plus 6 months"
+	ExpiresByType image/jpg "access plus 6 months"
+	ExpiresByType image/gif "access plus 6 months"
+	ExpiresByType image/svg+xml "access plus 6 months"
+	ExpiresByType image/webp "access plus 6 months"
+	ExpiresByType image/ico "access plus 6 months"
+	ExpiresByType image/x-icon "access plus 6 months"
+	ExpiresByType font/woff "access plus 1 year"
+	ExpiresByType font/woff2 "access plus 1 year"
+	ExpiresByType application/font-woff "access plus 1 year"
+	ExpiresByType font/truetype "access plus 1 year"
+	ExpiresByType font/opentype "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+#	Header set Cache-Control "no-store"
+	Header set Cache-Control "no-store, no-cache, must-revalidate"
+	Header set Pragma "no-cache"
+	Header set Expires "0"
+</IfModule>
+
+# ===================================================
+# CABECERAS DE SEGURIDAD
+# ===================================================
+#<IfModule mod_headers.c>
+#	Header set X-Content-Type-Options "nosniff"
+#	Header set X-Frame-Options "SAMEORIGIN"
+#	Header set X-XSS-Protection "1; mode=block"
+#	Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+#	# CSP segura pero compatible con CDNs y estilos inline
+#	Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://watergis.github.io; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://watergis.github.io; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none';"
+#</IfModule>
+
+# ===================================================
+# PROTECCIÓN DE ARCHIVOS
+# ===================================================
+<FilesMatch "^\.">
+	Order allow,deny
+	Deny from all
+</FilesMatch>
+<FilesMatch "\.(htaccess|htpasswd|ini|log|sh|sql|conf|bak|backup|swp|tmp)$">
+	Order allow,deny
+	Deny from all
+</FilesMatch>
+
+# ===================================================
+# EVITAR LISTADO DE DIRECTORIOS
+# ===================================================
+Options -Indexes
+
+# ===================================================
+# PÁGINA POR DEFECTO
+# ===================================================
+DirectoryIndex index.php index.html

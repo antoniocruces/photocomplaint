@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+	<title>Photocomplaint</title>
+	<script>
+		// Detect preferred language
+		const storedLang = localStorage.getItem('photocomplaint_lang');
+		const browserLang = navigator.language || navigator.userLanguage;
+		let lang = storedLang || (browserLang.startsWith('es') ? 'es' : 'en');
+
+		// Store language if not already stored
+		if (!storedLang) {
+			localStorage.setItem('photocomplaint_lang', lang);
+		}
+
+		// Redirect to language folder
+		window.location.replace(`./${lang}/`);
+	</script>
+</head>
+<body>
+	<p>Redirigiendo... / Redirecting...</p>
+</body>
+</html>
