@@ -7,7 +7,8 @@ NOTE: In order to make it fully functional, the app must to have all its "_.htac
 
 ## Deployment of the API
 
-The recipients of the mail are not in this repository. On the server, copy `api/config.local.example.php` to
-`api/config.local.php` and write the real addresses there; without that file the endpoints answer 500.
+The sender and the recipients of the mail are not in this repository. On the server, copy
+`api/config.local.example.php` to `api/config.local.php` and write the real addresses there; without that file the
+endpoints answer 500.
 The endpoints accept only images (JPEG, PNG, WebP, HEIC), checked by their content, and limit the number of
 requests per address and hour.

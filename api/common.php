@@ -9,12 +9,11 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
-// Recipients live outside the repository: api/config.local.php must define MAILTO (array of addresses).
+// Sender and recipients live outside the repository (this repository is public): api/config.local.php must define
+// MAILFROM (address) and MAILTO (['index' => [addresses], 'contact' => [addresses]]).
 if (is_file(__DIR__ . '/config.local.php')) {
 	require __DIR__ . '/config.local.php';
 }
-
-define('MAILFROM', 'info@iarthislab.eu');
 define('LANGUAGES', ['es', 'en']);
 define('IMAGE_TYPES', [
 	'image/jpeg' => 'jpg',
@@ -42,9 +41,10 @@ function guard_request($endpoint, $max_per_hour) {
 	if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 		fail('method not allowed', 405);
 	}
-	if (!defined('MAILTO') || !is_array(MAILTO) || !MAILTO) {
-		fail('recipients not configured (api/config.local.php)', 500);
+	if (!defined('MAILFROM') || !defined('MAILTO') || empty(MAILTO[$endpoint])) {
+		fail('sender or recipients not configured (api/config.local.php)', 500);
 	}
+	define('RECIPIENTS', MAILTO[$endpoint]);
 	rate_limit($endpoint, $max_per_hour);
 }
 
@@ -163,7 +163,7 @@ function multi_attach_mail($to, $subject, $message, $sender_name, $files) {
 
 function send_to_team($subject, $html, $sender_name, $files) {
 	$status = [];
-	foreach (MAILTO as $address) {
+	foreach (RECIPIENTS as $address) {
 		$status[] = multi_attach_mail($address, $subject, $html, $sender_name, $files);
 	}
 	return $status;
