@@ -99,9 +99,10 @@ const render = {
 			center: [engine.user.lon, engine.user.lat],
 			zoom: 12,
 			baseLayer: new maptalks.TileLayer('base', {
-				urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-				subdomains: ["a","b","c","d"],
-				attribution: '&copy; <a href="http://osm.org">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/">CARTO</a>'
+				// OpenStreetMap tiles, toned down to look like the former CARTO Positron (which now needs an API key).
+				urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+				cssFilter: 'grayscale(85%) brightness(108%) contrast(90%)',
+				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 			}),
 			zoomControl: {
 				position : 'top-left',
