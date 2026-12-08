@@ -12,3 +12,6 @@ The sender and the recipients of the mail are not in this repository. On the ser
 endpoints answer 500.
 The endpoints accept only images (JPEG, PNG, WebP, HEIC), checked by their content, and limit the number of
 requests per address and hour.
+To keep bots away without third-party services, each form carries a hidden field that people leave empty and a
+signed time token issued by `api/token.php` when the page loads: forms sent back in under four seconds, or with the
+hidden field filled in, get a normal-looking answer but send no mail.

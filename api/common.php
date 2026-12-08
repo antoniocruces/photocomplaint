@@ -23,6 +23,11 @@ define('IMAGE_TYPES', [
 	'image/heif' => 'heif',
 ]);
 define('RATE_WINDOW', 3600);
+// Anti-bot check without third parties: a hidden "website" field that people leave empty, and a signed time token
+// that the page asks for when it loads (api/token.php). A form sent back sooner than FORM_MIN_SECONDS was not
+// filled in by hand; after FORM_MAX_SECONDS the page must be reloaded.
+define('FORM_MIN_SECONDS', 4);
+define('FORM_MAX_SECONDS', 7200);
 
 function reply($payload, $code = 200) {
 	http_response_code($code);
@@ -46,6 +51,50 @@ function guard_request($endpoint, $max_per_hour) {
 	}
 	define('RECIPIENTS', MAILTO[$endpoint]);
 	rate_limit($endpoint, $max_per_hour);
+	check_human($endpoint);
+}
+
+// Secret that signs the time tokens: FORM_SECRET in config.local.php or, failing that, a random one kept in the
+// temporary folder (if it is lost, open forms just have to be reloaded).
+function form_secret() {
+	if (defined('FORM_SECRET')) {
+		return FORM_SECRET;
+	}
+	$file = sys_get_temp_dir() . '/photocomplaint-form-secret';
+	if (!is_file($file)) {
+		$old = umask(0077);
+		file_put_contents($file, bin2hex(random_bytes(32)), LOCK_EX);
+		umask($old);
+	}
+	return trim(file_get_contents($file));
+}
+
+function issue_token() {
+	$time = (string) time();
+	return $time . '.' . hash_hmac('sha256', $time, form_secret());
+}
+
+// Bots get a normal-looking answer and no mail is sent, so that they do not learn what stopped them.
+function pretend_success($endpoint, $reason) {
+	error_log("photocomplaint: $endpoint discarded ($reason) from " . ($_SERVER['REMOTE_ADDR'] ?? '?'));
+	reply(['status' => [true], 'ticket' => newticket()]);
+}
+
+function check_human($endpoint) {
+	if (trim((string) ($_POST['website'] ?? '')) !== '') {
+		pretend_success($endpoint, 'honeypot');
+	}
+	$parts = explode('.', (string) ($_POST['formtoken'] ?? ''), 2);
+	if (count($parts) !== 2 || !ctype_digit($parts[0]) || !hash_equals(hash_hmac('sha256', $parts[0], form_secret()), $parts[1])) {
+		fail('form expired: reload the page', 400);
+	}
+	$age = time() - (int) $parts[0];
+	if ($age < FORM_MIN_SECONDS) {
+		pretend_success($endpoint, "sent after {$age} s");
+	}
+	if ($age > FORM_MAX_SECONDS) {
+		fail('form expired: reload the page', 400);
+	}
 }
 
 function language() {

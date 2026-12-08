@@ -221,6 +221,7 @@ const listeners = {
 		requestAnimationFrame(async () => {
 			requestAnimationFrame(async () => {
 				const body = new FormData(byId('complaint'));
+				body.append('formtoken', formtoken);
 				const response = await fetch(opt.paths.api + '/index.php', {
 					method: 'POST',
 					body: body,
@@ -340,8 +341,19 @@ const listeners = {
 	},
 };
 
+// Anti-bot check of the API (api/common.php): a signed time token, asked for when the page loads.
+let formtoken = '';
+const askformtoken = async () => {
+	try {
+		formtoken = (await (await fetch(`${opt.paths.api}/token.php`, {signal: AbortSignal.timeout(5000)})).json()).token || '';
+	} catch(err) {
+		formtoken = '';
+	}
+};
+
 (async () => {
 	try {
+		askformtoken();
 		await pageload();
 	} catch(err) {
 		throw err;
